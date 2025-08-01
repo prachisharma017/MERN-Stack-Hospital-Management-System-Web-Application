@@ -4,40 +4,21 @@ import ErrorHandler from "../middlewares/error.js";
 import { generateToken } from "../utils/jwtToken.js";
 import cloudinary from "cloudinary";
 
-export const patientRegister = catchAsyncErrors(async (req, res, next) => {
-  const { firstName, lastName, email, phone, nic, dob, gender, password } =
+export const userRegister = catchAsyncErrors(async (req, res, next) => 
+  const { firstName, lastName, email, phone, dob, gender, password } =
     req.body;
   if (
-    !firstName ||
-    !lastName ||
-    !email ||
-    !phone ||
-    !nic ||
-    !dob ||
-    !gender ||
-    !password
+    !firstName ||!lastName ||!email ||!phone ||!dob ||!gender ||!password
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
-
   const isRegistered = await User.findOne({ email });
   if (isRegistered) {
-    return next(new ErrorHandler("User already Registered!", 400));
-  }
-
-  const user = await User.create({
-    firstName,
-    lastName,
-    email,
-    phone,
-    nic,
-    dob,
-    gender,
-    password,
-    role: "Patient",
-  });
+    return nextnew ErrorHandler
+    firstName,lastName,email,phone,dob,gender,password,role: "Patient",
+  };
   generateToken(user, "User Registered!", 200, res);
-});
+);
 
 export const login = catchAsyncErrors(async (req, res, next) => {
   const { email, password, confirmPassword, role } = req.body;
@@ -56,45 +37,30 @@ export const login = catchAsyncErrors(async (req, res, next) => {
 
   const isPasswordMatch = await user.comparePassword(password);
   if (!isPasswordMatch) {
-    return next(new ErrorHandler("Invalid Email Or Password!", 400));
+    return next(new ErrorHandler("Invalid Email Or Paready Registered!", 400));
+  }
+  const user = await User.create({password!", 400));
   }
   if (role !== user.role) {
     return next(new ErrorHandler(`User Not Found With This Role!`, 400));
   }
-  generateToken(user, "Login Successfully!", 201, res);
+ 
+  generateToken(user, "Login Successfully!", 200, res);
 });
-
 export const addNewAdmin = catchAsyncErrors(async (req, res, next) => {
-  const { firstName, lastName, email, phone, nic, dob, gender, password } =
+  const { firstName, lastName, email, phone, dob, gender, password } =
     req.body;
   if (
-    !firstName ||
-    !lastName ||
-    !email ||
-    !phone ||
-    !nic ||
-    !dob ||
-    !gender ||
-    !password
+    !firstName ||!lastName ||!email ||!phone ||!dob ||!gender ||!password
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
-
   const isRegistered = await User.findOne({ email });
   if (isRegistered) {
-    return next(new ErrorHandler("Admin With This Email Already Exists!", 400));
+    return next(new ErrorHandler(`${isRegistered.role} With This Email Already Exists!`, 400));
   }
-
   const admin = await User.create({
-    firstName,
-    lastName,
-    email,
-    phone,
-    nic,
-    dob,
-    gender,
-    password,
-    role: "Admin",
+    firstName,lastName,email,phone,dob,gender,password,role: "Admin",
   });
   res.status(200).json({
     success: true,
@@ -113,34 +79,18 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("File Format Not Supported!", 400));
   }
   const {
-    firstName,
-    lastName,
-    email,
-    phone,
-    nic,
-    dob,
-    gender,
-    password,
-    doctorDepartment,
+    firstName,lastName,email,phone,dob,gender,password,doctorDepartment,
   } = req.body;
   if (
-    !firstName ||
-    !lastName ||
-    !email ||
-    !phone ||
-    !nic ||
-    !dob ||
-    !gender ||
-    !password ||
-    !doctorDepartment ||
-    !docAvatar
+    !firstName ||!lastName ||!email ||!phone ||!dob ||!gender ||
+    !password ||!doctorDepartment ||!docAvatar
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
   const isRegistered = await User.findOne({ email });
   if (isRegistered) {
     return next(
-      new ErrorHandler("Doctor With This Email Already Exists!", 400)
+      new ErrorHandler(`${isRegistered.role} With This Email Already Exists!`, 400)
     );
   }
   const cloudinaryResponse = await cloudinary.uploader.upload(
@@ -156,16 +106,8 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
     );
   }
   const doctor = await User.create({
-    firstName,
-    lastName,
-    email,
-    phone,
-    nic,
-    dob,
-    gender,
-    password,
-    role: "Doctor",
-    doctorDepartment,
+    firstName,lastName,email,phone,dob,gender,password,
+    role: "Doctor", doctorDepartment,
     docAvatar: {
       public_id: cloudinaryResponse.public_id,
       url: cloudinaryResponse.secure_url,
@@ -177,7 +119,6 @@ export const addNewDoctor = catchAsyncErrors(async (req, res, next) => {
     doctor,
   });
 });
-
 export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
   const doctors = await User.find({ role: "Doctor" });
   res.status(200).json({
@@ -185,7 +126,6 @@ export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
     doctors,
   });
 });
-
 export const getUserDetails = catchAsyncErrors(async (req, res, next) => {
   const user = req.user;
   res.status(200).json({
@@ -193,7 +133,6 @@ export const getUserDetails = catchAsyncErrors(async (req, res, next) => {
     user,
   });
 });
-
 // Logout function for dashboard admin
 export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
   res
@@ -207,9 +146,8 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
       message: "Admin Logged Out Successfully.",
     });
 });
-
 // Logout function for frontend patient
-export const logoutPatient = catchAsyncErrors(async (req, res, next) => {
+export const logoutuser = catchAsyncErrors(async (req, res, next) => {
   res
     .status(201)
     .cookie("patientToken", "", {
